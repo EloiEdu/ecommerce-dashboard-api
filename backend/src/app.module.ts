@@ -11,9 +11,12 @@ import { DatabaseModule } from './database/database.module';
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: () => {
+        const redisUrl = process.env.REDIS_URL;
         const redisHost = process.env.REDIS_HOST ?? 'localhost';
         const redisPort = process.env.REDIS_PORT ?? '6379';
-        const redisStore = createKeyv(`redis://${redisHost}:${redisPort}`);
+        const connectionString =
+          redisUrl || `redis://${redisHost}:${redisPort}`;
+        const redisStore = createKeyv(connectionString);
 
         redisStore.on('error', (error) => {
           console.error('Redis cache error:', error);
